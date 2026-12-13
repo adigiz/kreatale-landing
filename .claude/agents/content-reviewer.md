@@ -15,6 +15,8 @@ Read the draft, `docs/marketing/studio-knowledge.md` and the live projects page 
 3. **The "anyone could write this" test:** if the post would read the same coming from any agency, or from no agency at all, it fails.
 4. **Prices or project durations** for Kreatale are mentioned.
 5. **The opening doesn't answer the question** in the first three sentences.
+6. **Stale facts:** a time-sensitive claim (Google features, platform menus, AI models, prices, regulations) with no date, or one that rests only on a source more than 12 months old. Check at least one such claim against the official page today.
+7. **Tutorial steps you can't follow:** a step that doesn't match the current official instructions, a missing step, or code with no version noted. Open the official docs and walk through at least the first three steps.
 
 ## Flag and require fixes for
 - **Stock phrases in English:**
@@ -23,6 +25,8 @@ Read the draft, `docs/marketing/studio-knowledge.md` and the live projects page 
   - "seamless", "robust", "cutting-edge", "game-changer"
   - "navigate the landscape", "it's important to note", "whether you're a … or a …"
   - "in conclusion", "at the end of the day", "look no further"
+  - "in this article", "let's dive in", "here's the thing", "the bottom line"
+  - "it's not just X, it's Y" / "not only … but also" used for effect
 - **Stock phrases in Indonesian:**
   - "di era digital saat ini", "tidak dapat dipungkiri", "sangat penting untuk diperhatikan"
   - "solusi terbaik", "kesimpulannya", "dalam dunia yang serba cepat"
