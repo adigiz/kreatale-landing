@@ -2,8 +2,12 @@
   "name": "kreatale-landing",
   "version": "2.3.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/check-sharp.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
