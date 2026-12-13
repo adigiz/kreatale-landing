@@ -86,7 +86,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     // Invalidate the cached role permissions
-    revalidateTag("roles");
+    // expire now, so a changed role takes effect on the next request (not stale-while-revalidate)
+    revalidateTag("roles", { expire: 0 });
 
     return NextResponse.json(updated);
   } catch (err) {
