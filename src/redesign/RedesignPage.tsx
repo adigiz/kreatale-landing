@@ -52,6 +52,38 @@ const lazyBelowHero = (html: string) => {
 };
 
 /**
+ * The prototype's photos are full-size files. Point them at Next's image optimizer instead
+ * (resized, AVIF/WebP, cached for a year by images.minimumCacheTTL), with a srcset so phones
+ * fetch a small copy. `sizes` is how wide each kind of image shows, measured on the live pages.
+ */
+// each must be in next.config's images.deviceSizes or imageSizes
+const OPT_WIDTHS = [128, 256, 384, 640, 828, 1080, 1200, 1920];
+const RASTER = /^\/redesign\/img\/[^"?#]+\.(?:webp|png|jpe?g)$/;
+const optUrl = (src: string, w: number) =>
+  `/_next/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=75`;
+const optSrcset = (src: string) => OPT_WIDTHS.map((w) => `${optUrl(src, w)} ${w}w`).join(", ");
+const sizesFor = (src: string) => {
+  if (/-wide\.\w+$/.test(src)) return "100vw";
+  // project cards: one column on phones, two on tablets, three on desktop
+  if (/-(?:card|cover|detail)\.\w+$/.test(src))
+    return "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw";
+  if (src.includes("/testimonials/")) return "52px";
+  if (src.includes("/walkers/") || /-home\.\w+$/.test(src)) return "336px";
+  return "(max-width: 700px) 100vw, 50vw";
+};
+const optimizeImages = (html: string) =>
+  html
+    .replace(/<img ([^>]*?)src="([^"]+)"/g, (tag, before: string, src: string) =>
+      !RASTER.test(src) || /\bsrcset=/.test(tag)
+        ? tag
+        : `<img ${before}src="${optUrl(src, 828)}" srcset="${optSrcset(src)}" sizes="${sizesFor(src)}"`,
+    )
+    // <picture><source media="(max-width: 640px)" srcset="…"> on the projects page: phones only
+    .replace(/<source ([^>]*?)srcset="([^"\s,]+)"/g, (tag, before: string, src: string) =>
+      !RASTER.test(src) ? tag : `<source ${before}srcset="${optSrcset(src)}" sizes="100vw"`,
+    );
+
+/**
  * Renders one page of the redesign prototype.
  * The markup is server-rendered as-is; the page's own script (GSAP + Lenis setup,
  * clock, filters, form chips) runs once the animation libraries have loaded.
@@ -69,7 +101,8 @@ export default function RedesignPage({
   // Only the blog has an Indonesian version; every other link goes to the English site.
   const withLocale = (s: string) =>
     s.replaceAll("/__L__/blog", `/${locale}/blog`).replaceAll("/__L__", "/en");
-  const globals = page.libs.map((l) => LIB_GLOBALS[l]).filter(Boolean);
+  // libs carry a ?v=<hash> for caching; the file name is what says which global it sets
+  const globals = page.libs.map((l) => LIB_GLOBALS[l.split("?")[0]]).filter(Boolean);
   const ready = globals.map((g) => `window.${g}`).join(" && ") || "true";
   // Runs after hydration: drop images that failed to load (e.g. a host that blocks embedding),
   // so the card's fallback underneath shows instead of a broken-image box.
@@ -88,7 +121,7 @@ export default function RedesignPage({
       <div
         className="kreatale-redesign"
         dangerouslySetInnerHTML={{
-          __html: lazyBelowHero(localFonts(withLocale(page.html))),
+          __html: optimizeImages(lazyBelowHero(localFonts(withLocale(page.html)))),
         }}
       />
       {page.libs.map((l) => (

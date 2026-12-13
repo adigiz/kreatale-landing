@@ -100,10 +100,34 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
+      {
+        // The redesign's animation libraries. Pages load them as ?v=<content hash>
+        // (scripts/sync-redesign.mjs), so a changed file gets a new URL and a year is safe.
+        source: "/redesign/js/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Redesign images keep their names when replaced, so a month, not a year.
+        // Photos go through /_next/image (src/redesign/RedesignPage.tsx), which caches on its own.
+        source: "/redesign/img/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
     ];
   },
   async redirects() {
     return [
+      // one host for search engines: www.kreatale.com goes to kreatale.com, path kept
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.kreatale.com" }],
+        destination: "https://kreatale.com/:path*",
+        permanent: true,
+      },
+      // the site is English-only (see the /id rules below), so / -> /en is permanent,
+      // not the temporary redirect src/app/page.tsx would give
+      { source: "/", destination: "/en", permanent: true },
       // /work became /projects (the URL search engines already know). The old per-project
       // pages are gone, and the Gala Esports case study is hidden for now, so they all go to the list.
       { source: "/:locale(en|id)/work/:rest*", destination: "/en/projects", permanent: true },
