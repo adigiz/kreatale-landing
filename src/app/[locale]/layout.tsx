@@ -2,6 +2,9 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata, SEO } from "@/redesign/metadata";
+import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/GoogleTagManager";
+import { CookieBanner } from "@/components/CookieBanner";
+import { consentDefaultsScript } from "@/lib/consent";
 import "../globals.css";
 
 const geistMono = Geist_Mono({
@@ -94,6 +97,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <head>
+        {/* Consent Mode defaults: must run before GTM loads (see src/lib/consent.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: consentDefaultsScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -104,9 +109,12 @@ export default async function LocaleLayout({
       <body
         className={`${geistMono.variable} ${jakarta.variable} font-sans antialiased`}
       >
+        <GoogleTagManagerNoScript />
         {/* The redesigned pages bring their own header and footer and need no client-side
             translations. Toasts live in the admin layout, so public pages don't download them. */}
         {children}
+        <GoogleTagManager />
+        <CookieBanner />
       </body>
     </html>
   );

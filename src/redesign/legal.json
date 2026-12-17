@@ -1,7 +1,7 @@
 {
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: January 2025",
+    "lastUpdated": "Last updated: December 2026",
     "sections": {
       "introduction": {
         "title": "Introduction",
@@ -30,8 +30,14 @@
         }
       },
       "cookies": {
-        "title": "Cookies and Tracking Technologies",
-        "content": "We use cookies and similar tracking technologies to track activity on our website and hold certain information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent."
+        "title": "Cookies and analytics",
+        "content": "We use Google Tag Manager and Google Analytics to understand how people use this site: which pages they visit, how they found us, what device and browser they use, and roughly where they are (country and city, worked out from their IP address). Google processes this data on our behalf. We use it in aggregate to improve the site, not to identify you.",
+        "items": {
+          "eu": "If you are in the EU, the EEA, the UK or Switzerland, we ask first. Analytics cookies are only set if you accept.",
+          "elsewhere": "Everywhere else, analytics is on by default. You can switch it off below, block cookies in your browser, or install Google's opt-out add-on (tools.google.com/dlpage/gaoptout).",
+          "choice": "Your choice is saved in your browser, so we don't ask again. Clearing your browser data resets it."
+        },
+        "cookieSettings": "Change cookie settings"
       },
       "security": {
         "title": "Data Security",
