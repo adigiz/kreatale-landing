@@ -6,6 +6,11 @@ import postTemplate from "@/redesign/generated/blog-post";
 import blogTemplate from "@/redesign/generated/blog";
 import { getPublishedPosts, getPostBySlug } from "@/lib/cms/queries/posts";
 import { transformCmsPostToBlogPost, type BlogPost } from "@/lib/blog";
+import { breadcrumbs, orgRef, SITE_ID } from "@/lib/schema";
+
+// A profile page for each byline (LinkedIn or a bio page) helps search engines and AI tools
+// tell who wrote a post. Add one per author name as it appears on posts.
+const AUTHOR_PROFILES: Record<string, string> = {};
 
 const baseUrl = "https://kreatale.com";
 
@@ -120,36 +125,35 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const postUrl = `${baseUrl}/${locale}/blog/${slug}`;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `${postUrl}#article`,
     headline: post.title,
     description: post.excerpt || post.title,
-    image: post.featuredImage || `${baseUrl}/${locale}/blog/${slug}/opengraph-image`,
+    image: post.featuredImage || `${postUrl}/opengraph-image`,
     datePublished: post.publishedDate || post.createdAt,
     dateModified: post.updatedAt,
+    inLanguage: locale,
     author: post.author
       ? {
           "@type": "Person",
           name: post.author,
+          worksFor: orgRef,
+          ...(AUTHOR_PROFILES[post.author] ? { url: AUTHOR_PROFILES[post.author] } : {}),
         }
-      : {
-          "@type": "Organization",
-          name: "Kreatale",
-        },
-    publisher: {
-      "@type": "Organization",
-      name: "Kreatale",
-      logo: {
-        "@type": "ImageObject",
-        url: `${baseUrl}/kreatale-logo-primary.svg`,
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${baseUrl}/${locale}/blog/${slug}`,
-    },
+      : orgRef,
+    publisher: orgRef,
+    isPartOf: { "@id": SITE_ID },
+    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
   };
+  const blogHome = `${baseUrl}/${locale}/blog`;
+  const crumbSchema = breadcrumbs([
+    { name: "Kreatale", url: `${baseUrl}/en` },
+    { name: "Blog", url: blogHome },
+    { name: post.title, url: postUrl },
+  ]);
 
   let more: BlogPost[] = [];
   try {
@@ -169,6 +173,7 @@ export default async function BlogPostPage({
           __html: JSON.stringify(articleSchema),
         }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbSchema) }} />
       <RedesignPage
         page={blogPostPage(
           postTemplate,

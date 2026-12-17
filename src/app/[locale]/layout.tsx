@@ -1,4 +1,5 @@
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { siteGraph } from "@/lib/schema";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata, SEO } from "@/redesign/metadata";
@@ -68,31 +69,7 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Kreatale",
-    url: baseUrl,
-    logo: `${baseUrl}/kreatale-logo-primary.svg`,
-    description: SEO.home[locale === "id" ? "id" : "en"].description,
-    email: "info@kreatale.com",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Jakarta",
-      addressCountry: "ID",
-    },
-    sameAs: [
-      "https://www.instagram.com/kreatale",
-      "https://www.tiktok.com/@kreatale",
-      "https://www.linkedin.com/company/kreatale",
-    ],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      email: "info@kreatale.com",
-      availableLanguage: ["en", "id"],
-    },
-  };
+  const organizationSchema = siteGraph(locale);
 
   return (
     <html lang={locale}>
