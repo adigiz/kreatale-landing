@@ -1,6 +1,9 @@
 import { MetadataRoute } from "next";
 import { getPublishedPosts } from "@/lib/cms/queries/posts";
 
+// rebuilt hourly, so posts published straight to the CMS appear without a redeploy
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://kreatale.com";
   const currentDate = new Date().toISOString();

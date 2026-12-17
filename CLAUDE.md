@@ -27,6 +27,7 @@ Next.js (App Router, `src/app/[locale]`), Tailwind, and GSAP in node_modules. Br
 
 ## Blog and marketing
 - `.claude/agents/seo-marketing.md`: SEO audits, keywords, page copy.
-- `.claude/agents/blog-writer.md`: writes a full post and saves it to the CMS as a **draft** via `npm run blog:draft`. It never publishes.
-- `.claude/agents/content-reviewer.md`: independent check on every draft before it's saved.
+- `.claude/agents/blog-writer.md`: writes a full post from `docs/marketing/content-calendar.md`, runs the SEO checks (`npm run blog:publish -- --dry-run <file>`) and the independent review, then **publishes** with `npm run blog:publish`. If the review fails, placeholders remain, or the topic needs the user's OK, it saves a draft with `npm run blog:draft` instead.
+- A scheduled task (`kreatale-blog-draft`, Mon and Thu 09:00 WIB) runs the blog writer on this Mac.
+- `.claude/agents/content-reviewer.md`: independent check on every post before it's saved. Its PASS lets a post go live, so it also checks SEO basics.
 - Real facts about the studio live in `docs/marketing/studio-knowledge.md`, and topic ideas in `docs/marketing/client-questions.md`.
