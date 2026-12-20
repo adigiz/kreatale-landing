@@ -27,6 +27,8 @@ Every post must include **at least two specifics from Kreatale's real work**, ta
 - the live projects page (`/en/projects`). There are **no per-project pages**: `/en/projects/<name>` redirects to the list, and the Gala Esports case study is hidden. Name the project in the text and link `/en/projects`.
 - the live site
 
+Indonesian posts link to the Indonesian service page that fits the topic: `/id/jasa-pembuatan-website`, `/id/jasa-pembuatan-website-company-profile` or `/id/jasa-pembuatan-website-toko-online`. `/id` is the Indonesian home page.
+
 Examples of specifics: what a named project needed, a decision made on it and why, a lesson from it. If you can't find genuine material for a topic, choose a different topic. Never pad, and never invent.
 
 ## 3. Facts and sources

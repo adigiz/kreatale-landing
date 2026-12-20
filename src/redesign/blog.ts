@@ -1,11 +1,12 @@
 import type { RedesignSource } from "./RedesignPage";
 import type { BlogPost } from "@/lib/blog";
+import idPage from "./generated/id-jasa-pembuatan-website";
 import { BLOG_CATEGORIES, blogCategoryLabel } from "@/lib/blogCategories";
 
 /**
  * Fills the blog slots left by scripts/sync-redesign.mjs (<!--@FEATURED-->, <!--@CARDS-->,
  * <!--@TITLE-->, …) with real posts from the CMS. Markup mirrors the prototype's sample posts.
- * The blog is the one part of the site with an Indonesian version, so its text is translated here.
+ * The blog is written in both languages from one template, so its Indonesian text is filled in here.
  */
 
 export const esc = (s: string) =>
@@ -152,10 +153,18 @@ const ID_TEMPLATE: [string, string][] = [
   [">Copy link<", ">Salin tautan<"],
 ];
 
+/** The Indonesian menu and footer, taken from the Indonesian pages so there's one copy to edit. */
+const ID_HEADER = (idPage.html.match(/<header data-nav[\s\S]*?<\/header>/)?.[0] ?? "")
+  .replace('data-on="true"', 'data-on="false"')
+  .replace(/data-on="false"(?= href="\/__L__\/blog")/, 'data-on="true"');
+const ID_FOOTER = idPage.html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+
 function translateTemplate(page: RedesignSource, locale: string): RedesignSource {
   if (locale !== "id") return page;
   let html = page.html;
   for (const [from, to] of ID_TEMPLATE) html = html.replaceAll(from, to);
+  if (ID_HEADER) html = html.replace(/<header data-nav[\s\S]*?<\/header>/, () => ID_HEADER);
+  if (ID_FOOTER) html = html.replace(/<footer[\s\S]*?<\/footer>/, () => ID_FOOTER);
   // the "More notes" heading is split into letters for its animation, so it's rebuilt whole
   html = html.replace(/<span class="duo">[\s\S]*?data-mw="1">s<\/span><\/span><\/span><\/span><\/span>/, splitHeading("Catatan lain", "data-mw"));
   const script = page.script.replace("'Copied'", "'Tersalin'").replace("'Copy link'", "'Salin tautan'");

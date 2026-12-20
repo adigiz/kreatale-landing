@@ -36,6 +36,14 @@ const PAGES = {
   404: '',
 };
 
+// Indonesian pages. They exist only under /id, so their links are fixed instead of following the locale.
+const ID_PAGES = {
+  'id-home': '',
+  'id-jasa-pembuatan-website': '/jasa-pembuatan-website',
+  'id-jasa-pembuatan-website-company-profile': '/jasa-pembuatan-website-company-profile',
+  'id-jasa-pembuatan-website-toko-online': '/jasa-pembuatan-website-toko-online',
+};
+
 /**
  * Blog pages hold sample posts. Swap those regions for <!--@NAME--> slots that
  * src/redesign/blog.ts fills from the CMS, and keep the sample covers as fallback art.
@@ -87,11 +95,11 @@ async function copyDir(from, to) {
   }
 }
 
-const pageRe = new RegExp(`\\b(${Object.keys(PAGES).map((k) => k.replace(/-/g, '\\-')).join('|')})\\.html`, 'g');
+const pageRe = new RegExp(`\\b(${[...Object.keys(ID_PAGES), ...Object.keys(PAGES)].map((k) => k.replace(/-/g, '\\-')).join('|')})\\.html`, 'g');
 function rewrite(text) {
   return text
     .replace(/(["'(])assets\/(img|js)\//g, '$1/redesign/$2/')
-    .replace(pageRe, (_, name) => `/__L__${PAGES[name]}`)
+    .replace(pageRe, (_, name) => (name in ID_PAGES ? `/id${ID_PAGES[name]}` : `/__L__${PAGES[name]}`))
     .replace(/\/__L__#/g, '/__L__/#');
 }
 
@@ -100,7 +108,7 @@ await copyDir(path.join(SRC, 'assets/img'), path.join(PUB, 'img'));
 await copyDir(path.join(SRC, 'assets/js'), path.join(PUB, 'js'));
 await fs.mkdir(OUT, { recursive: true });
 
-for (const name of Object.keys(PAGES)) {
+for (const name of [...Object.keys(PAGES), ...Object.keys(ID_PAGES)]) {
   const file = await fs.readFile(path.join(SRC, `${name}.html`), 'utf8');
   const title = (file.match(/<title>([\s\S]*?)<\/title>/) || [])[1]?.trim() || 'Kreatale';
   const css = (file.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';

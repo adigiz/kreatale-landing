@@ -82,8 +82,8 @@ const nextConfig: NextConfig = {
   // Put title and description in <head> for every visitor, not streamed into the body
   // (Next 15 only does this for known bots by default, and some crawlers and audits miss it).
   htmlLimitedBots: /.*/,
-  // The site is English. Indonesian lives on only in the blog (/id/blog), so every other
-  // /id page goes to its English version. Admin, preview and API routes are left alone.
+  // Indonesian covers the home page, the jasa-* service pages and the blog. Every other /id page
+  // goes to its English version. Admin, preview and API routes are left alone.
   async headers() {
     return [
       {
@@ -122,7 +122,7 @@ const nextConfig: NextConfig = {
         destination: "https://kreatale.com/:path*",
         permanent: true,
       },
-      // the site is English-only (see the /id rules below), so / -> /en is permanent,
+      // English is the default language, so / -> /en is permanent,
       // not the temporary redirect src/app/page.tsx would give
       { source: "/", destination: "/en", permanent: true },
       // /work became /projects (the URL search engines already know). The old per-project
@@ -144,9 +144,11 @@ const nextConfig: NextConfig = {
         destination: "/en/projects",
         permanent: true,
       },
-      { source: "/id", destination: "/en", permanent: true },
+      // the jasa-* service pages exist only in Indonesian
+      { source: "/:page(jasa-[^/]+)", destination: "/id/:page", permanent: true },
+      { source: "/en/:page(jasa-[^/]+)", destination: "/id/:page", permanent: true },
       {
-        source: "/id/:path((?!blog(?:/|$)|preview(?:/|$)|admin(?:/|$)|api(?:/|$)).+)",
+        source: "/id/:path((?!jasa-|opengraph-image|blog(?:/|$)|preview(?:/|$)|admin(?:/|$)|api(?:/|$)).+)",
         destination: "/en/:path",
         permanent: true,
       },

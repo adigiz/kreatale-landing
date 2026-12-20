@@ -2,7 +2,7 @@
 // Few AI crawlers read it yet, so it's a cheap extra, not a ranking factor.
 // Facts here must match docs/marketing/studio-knowledge.md and the live pages.
 
-import { BASE_URL, SEO } from "@/redesign/metadata";
+import { BASE_URL, SEO, SEO_ID } from "@/redesign/metadata";
 
 export const revalidate = 3600;
 
@@ -41,6 +41,11 @@ ${page("about", "About")}
 ${page("faq", "FAQ")}
 ${page("websiteAudit", "Free website check")}
 ${page("contact", "Contact")}
+
+## Pages in Indonesian
+
+- [${SEO.home.id.title}](${BASE_URL}/id): ${SEO.home.id.description}
+${Object.values(SEO_ID).map((p) => `- [${p.title}](${BASE_URL}/id${p.path}): ${p.description}`).join("\n")}
 
 ## Blog
 

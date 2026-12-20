@@ -98,7 +98,8 @@ export default function RedesignPage({
   locale: string;
   id: string;
 }) {
-  // Only the blog has an Indonesian version; every other link goes to the English site.
+  // Of the shared pages only the blog is in both languages, so other links go to the English site.
+  // Links to the Indonesian pages are written out as /id/... by scripts/sync-redesign.mjs.
   const withLocale = (s: string) =>
     s.replaceAll("/__L__/blog", `/${locale}/blog`).replaceAll("/__L__", "/en");
   // libs carry a ?v=<hash> for caching; the file name is what says which global it sets

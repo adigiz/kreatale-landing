@@ -1,0 +1,12 @@
+import { notFound } from "next/navigation";
+import IdServicePage from "@/redesign/IdServicePage";
+import { idPageMetadata } from "@/redesign/metadata";
+import page from "@/redesign/generated/id-jasa-pembuatan-website";
+
+export const metadata = idPageMetadata("website");
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  // Indonesian only; next.config.ts sends /en/jasa-pembuatan-website here
+  if ((await params).locale !== "id") notFound();
+  return <IdServicePage page={page} seo="website" />;
+}

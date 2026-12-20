@@ -16,9 +16,9 @@ export const SEO = {
         "Kreatale is a web and app studio in Jakarta. We design and build websites, online stores and apps on WordPress, Shopify, Next.js or custom code, and look after them after launch.",
     },
     id: {
-      title: "Kreatale · Website dan aplikasi untuk ide besar",
+      title: "Studio Website & Aplikasi di Jakarta | Kreatale",
       description:
-        "Kreatale adalah studio web dan aplikasi di Jakarta. Kami merancang dan membangun website, toko online, dan aplikasi dengan WordPress, Shopify, Next.js, atau kode custom, dan tetap merawatnya setelah diluncurkan.",
+        "Kreatale adalah studio website dan aplikasi di Jakarta. Kami merancang, membangun, dan merawat website, toko online, dan aplikasi untuk bisnis di Indonesia.",
     },
   },
   work: {
@@ -155,13 +155,53 @@ export const SEO = {
 
 export type SeoPage = keyof typeof SEO;
 
+/** Service pages written only in Indonesian, under /id. */
+export const SEO_ID = {
+  website: {
+    path: "/jasa-pembuatan-website",
+    name: "Jasa pembuatan website",
+    title: "Jasa Pembuatan Website di Jakarta",
+    description:
+      "Jasa pembuatan website untuk bisnis: company profile, toko online, landing page, dan website booking. Bicara langsung dengan pembuatnya di Jakarta.",
+  },
+  companyProfile: {
+    path: "/jasa-pembuatan-website-company-profile",
+    name: "Website company profile",
+    title: "Jasa Pembuatan Website Company Profile",
+    description:
+      "Jasa pembuatan website company profile untuk perusahaan: desain sendiri, nyaman di ponsel, isi bisa diubah tim Anda, dan domain atas nama Anda.",
+  },
+  tokoOnline: {
+    path: "/jasa-pembuatan-website-toko-online",
+    name: "Website toko online",
+    title: "Jasa Pembuatan Website Toko Online",
+    description:
+      "Jasa pembuatan website toko online dengan Shopify, WooCommerce, atau kode custom. Produk, checkout, pembayaran, dan pengiriman siap dijalankan tim Anda.",
+  },
+} as const;
+
+export type SeoIdPage = keyof typeof SEO_ID;
+
+/** Metadata for an Indonesian-only page: it has no English twin, so it only declares itself. */
+export function idPageMetadata(page: SeoIdPage): Metadata {
+  const { path, title, description } = SEO_ID[page];
+  const url = `${BASE_URL}/id${path}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url, languages: { id: url } },
+    openGraph: { title, description, url, siteName: "Kreatale", locale: "id_ID", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
 /** Full metadata for a page: title, description, canonical, hreflang, Open Graph and Twitter. */
 export function pageMetadata(page: SeoPage, locale: string): Metadata {
   const entry = SEO[page];
   const copy = locale === "id" ? entry.id : entry.en;
   const url = `${BASE_URL}/${locale}${entry.path}`;
-  // only the blog index exists in Indonesian; the other /id pages redirect to /en
-  const bilingual = page === "blog";
+  // the home page and the blog index exist in both languages; the other /id pages redirect to /en
+  const bilingual = page === "blog" || page === "home";
   return {
     title: page === "home" ? { absolute: copy.title } : copy.title,
     description: copy.description,

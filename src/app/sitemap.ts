@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { SEO_ID } from "@/redesign/metadata";
 import { getPublishedPosts } from "@/lib/cms/queries/posts";
 
 // rebuilt hourly, so posts published straight to the CMS appear without a redeploy
@@ -9,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date().toISOString();
   const locales = ["en", "id"]; // Available locales
 
-  // The site pages are English only (/id redirects to /en), so each is listed once
+  // Most site pages are English only (their /id versions redirect to /en), so each is listed once
   const page = (
     path: string,
     changeFrequency: "weekly" | "monthly" | "yearly",
@@ -21,7 +22,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   });
   const staticPages = [
-    page("", "weekly", 1),
+    // the home page is in both languages
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}`,
+      lastModified: currentDate,
+      changeFrequency: "weekly" as const,
+      priority: 1,
+      alternates: {
+        languages: { en: `${baseUrl}/en`, id: `${baseUrl}/id`, "x-default": `${baseUrl}/en` },
+      },
+    })),
+    // service pages written only in Indonesian
+    ...Object.values(SEO_ID).map(({ path }) => ({
+      url: `${baseUrl}/id${path}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     page("/projects", "weekly", 0.9),
     page("/services", "monthly", 0.8),
     page("/about", "monthly", 0.8),
@@ -30,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/faq", "monthly", 0.7),
     page("/privacy", "yearly", 0.3),
     page("/terms", "yearly", 0.3),
-    // the blog is the one part written in both languages
+    // the blog index is in both languages
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/blog`,
       lastModified: currentDate,
