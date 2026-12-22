@@ -35,7 +35,10 @@ export default async function RolesPage({
     if (fromDb) {
       return {
         ...fromDb,
-        permissions: (fromDb.permissions as string[]) || [],
+        // Drop permissions that no longer exist in code: the roles API rejects them on save
+        permissions: ((fromDb.permissions as string[]) || []).filter((p) =>
+          ALL_PERMISSIONS.includes(p as typeof ALL_PERMISSIONS[number])
+        ),
         createdAt: new Date(fromDb.createdAt),
         updatedAt: new Date(fromDb.updatedAt),
       };
